@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merry Christmas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Great+Vibes&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center; background: #000; overflow: hidden; font-family: 'Nunito', sans-serif; }
+        #overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #ffd700; cursor: pointer; text-align: center; }
+        #treeCanvas { position: absolute; top: 0; left: 0; z-index: 1; }
+        .card-container { width: 300px; height: 450px; perspective: 1200px; display: none; z-index: 10; }
+        .card { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 1.5s; cursor: pointer; }
+        .card.open { transform: rotateY(-180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 15px; border: 3px solid #d4af37; box-sizing: border-box; }
+        .card-front { background: linear-gradient(135deg, #8b0000 0%, #d42426 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; }
+        .card-front h2 { font-family: 'Great Vibes', cursive; font-size: 3rem; color: #ffd700; }
+        .card-back { background: #fffbf0; transform: rotateY(180deg); padding: 25px; color: #333; display: flex; flex-direction: column; text-align: center; }
+        .card-back h2 { font-family: 'Great Vibes', cursive; color: #b30000; font-size: 2.2rem; margin: 0 0 10px 0; }
+        .highlight { color: #d42426; font-weight: bold; font-family: 'Dancing Script', cursive; font-size: 1.2rem; }
+        .snowflake { position: fixed; color: #fff; top: -10px; z-index: 5; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <div id="overlay" onclick="startApp()">
+        <h1 style="font-size: 80px; margin: 0;">🎁</h1>
+        <p style="font-family: 'Dancing Script'; font-size: 1.5rem;">Bấm vào hộp quà để bắt đầu!</p>
+    </div>
+
+    <canvas id="treeCanvas"></canvas>
+
+    <div class="card-container" id="cardBox">
+        <div class="card" onclick="this.classList.toggle('open')">
+            <div class="card-front">
+                <img src="https://img.icons8.com/clouds/150/santa.png" />
+                <h2>Merry Christmas</h2>
+                <p style="font-size: 10px; opacity: 0.7;">BẤM ĐỂ MỞ</p>
+            </div>
+            <div class="card-back">
+                <h2>Merry Christmas</h2>
+                <p>Nay là <b>25/12</b> là ngày <b>Lễ Noel</b>.</p>
+                <p>Mong rằng những ánh sáng lung linh của Noel sẽ mang đến cho em sự <span class="highlight">bình an</span>, <span class="highlight">hạnh phúc</span> và thật nhiều <span class="highlight">may mắn</span>.</p>
+                <p>Chúc mọi điều tốt đẹp nhất sẽ đến với em trong mùa lễ này!</p>
+                <p style="margin-top: auto; font-family: 'Dancing Script'; font-size: 1.5rem; color: #b30000;">Giáng Sinh vui vẻ! ❤️</p>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="https://softway.vn/music/we-wish-you-a-merry-christmas.mp3" type="audio/mpeg">
+        <source src="https://www.mfiles.co.uk/mp3-downloads/we-wish-you-a-merry-christmas.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const canvas = document.getElementById('treeCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        function startApp() {
+            document.getElementById('overlay').style.display = 'none';
+            const music = document.getElementById('bgMusic');
+            
+            // Ép buộc phát nhạc
+            music.play().then(() => {
+                console.log("Nhạc đang phát...");
+            }).catch(e => {
+                alert("Hãy kiểm tra loa hoặc kết nối mạng của bạn!");
+            });
+            
+            drawStar(canvas.width/2, canvas.height*0.15, 5, 25, 12);
+            drawTree();
+            startSnow();
+        }
+
+        function drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+            let rot = Math.PI / 2 * 3; let x = cx; let y = cy; let step = Math.PI / spikes;
+            ctx.beginPath(); ctx.moveTo(cx, cy - outerRadius);
+            for (let i = 0; i < spikes; i++) {
+                x = cx + Math.cos(rot) * outerRadius; y = cy + Math.sin(rot) * outerRadius;
+                ctx.lineTo(x, y); rot += step;
+                x = cx + Math.cos(rot) * innerRadius; y = cy + Math.sin(rot) * innerRadius;
+                ctx.lineTo(x, y); rot += step;
+            }
+            ctx.lineTo(cx, cy - outerRadius); ctx.closePath();
+            ctx.fillStyle = '#ffd700'; ctx.shadowBlur = 20; ctx.shadowColor = "white"; ctx.fill();
+        }
+
+        function drawTree() {
+            let t = 0;
+            function animate() {
+                if (t < 55) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = `hsl(${40 + t}, 100%, 60%)`;
+                    ctx.lineWidth = 2; ctx.shadowBlur = 10;
+                    let x = (canvas.width/2) + Math.sin(t * 1.5) * (t * 4.5);
+                    let y = (canvas.height*0.15) + 30 + (t * 6.5);
+                    ctx.arc(x, y, 1.5, 0, Math.PI * 2); ctx.stroke();
+                    t += 0.2; requestAnimationFrame(animate);
+                } else {
+                    document.getElementById('cardBox').style.display = 'block';
+                }
+            }
+            animate();
+        }
+
+        function startSnow() {
+            setInterval(() => {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.innerHTML = '❄';
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.fontSize = Math.random() * 15 + 10 + 'px';
+                document.body.appendChild(flake);
+                const anim = flake.animate([
+                    { transform: 'translateY(0)' },
+                    { transform: `translateY(110vh)` }
+                ], { duration: 5000 });
+                anim.onfinish = () => flake.remove();
+            }, 200);
+        }
+    </script>
+</body>
+</html>
